@@ -1,0 +1,19 @@
+# Only the code and the README go into git. smn's data, the outputs and the
+# project documents stay on each computer.
+/*
+!/.gitignore
+!/README.md
+!/run.R
+!/R/
+!/tests/
+!/signals/
+!/validation/
+
+# made from smn's data: model signal files, the pandas reference output
+signals/*.csv
+validation/*.csv
+
+.DS_Store
+.Rhistory
+.RData
+.Rproj.user/
