@@ -1,0 +1,13 @@
+Created:        2026-12-04 22:03
+Data:           data_2.csv (1995-01-02 to 2024-10-23, 56 instruments); specs data_1.csv
+Scored:         1996-04-12 to 2022-12-30 (6953 days), the same days for every strategy
+Rescaled view:  from 1996-06-20 (once every strategy has 60 days of returns)
+Days per year:  260
+Final test:     2023 onwards held out (final = FALSE)
+Strategies:     Long only (R/benchmarks.R); TSMOM (R/benchmarks.R); MACD (R/benchmarks.R)
+Paper preset:   InitialEquity = 1e+08, Leverage = 1, ddir = 1, vol_target = 0.15, vol_floor = 0, trade_at_open = FALSE, whole_lots = FALSE, size_change_bracket = 0, fees = FALSE, preset = paper
+smn preset:     InitialEquity = 1e+08, Leverage = 1, ddir = 1, vol_target = 0.15, vol_floor = 0, trade_at_open = TRUE, whole_lots = TRUE, size_change_bracket = 0.1, fees = TRUE, preset = smn
+Ladder:         Paper preset -> + whole contracts -> + 10% bracket -> + open fills -> + fees = smn preset
+Command:        Rscript run.R 
+Software:       R version 4.5.1 (2025-06-13); data.table 1.18.2.1; ggplot2 4.0.1
+Run time:       28 s

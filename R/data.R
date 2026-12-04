@@ -5,7 +5,7 @@
 #   mkt <- load_market("data_2.csv", "data_1.csv")                        # everything
 #   mkt <- load_market("data_2.csv", "data_1.csv", end = "2022-12-31")    # 2023-2024 held out
 #   mkt <- load_market("data_2.csv", "data_1.csv", start = "2013-01-01", end = "2022-12-31")
-#                                                   # the 2013-2022 window (= the old cut file)
+#                                                   # the 2013-2022 development period
 #
 # What `mkt` contains:
 #   dates, symbols   the two axes: the calendar (every day on which at least one

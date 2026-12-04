@@ -16,7 +16,6 @@ This README is the running record of what has been built, how it works and why i
 |---|---|---|
 | `data_1.csv` | **Yes** | Contract specs, 56 instruments |
 | `data_2.csv` | **Yes** | Daily prices, 1995-01-02 to 2024-10-23 |
-| `data_2_2013_2022.csv` | No | The old 2013–2022 development cut. Everything now runs on `data_2.csv`; this file is only needed to repeat a result computed on it. To make it, use the `awk` line under "Development data set". |
 
 Then, from the project folder: `Rscript run.R`, and open `output/data_2/report.html`.
 
@@ -24,11 +23,36 @@ Then, from the project folder: `Rscript run.R`, and open `output/data_2/report.h
 
 ---
 
+## Results
+
+The latest results are in [`output/data_2/`](output/data_2/). They cover the paper's three benchmarks on the full history, scored from 12 Apr 1996 to 30 Dec 2022 (2023–2024 is held out as the final test). Our models will join them once their signal files exist.
+
+- **[`report.html`](output/data_2/report.html)** has everything on one page. GitHub shows HTML files as code, so download it and open it in a browser.
+- **[`charts/`](output/data_2/charts/)** and **[`tables/`](output/data_2/tables/)**: GitHub shows these directly.
+- `performance.rds` (every metric, for R) isn't uploaded because it's 6 MB; `Rscript run.R` makes it.
+
+| Benchmark | Sharpe, paper preset | Sharpe, smn preset | Turnover, smn | Break-even cost, smn |
+|---|---|---|---|---|
+| Long only | 0.62 | 0.26 | 2.7× | 108 bp |
+| TSMOM | 1.22 | 0.41 | 18.8× | 26 bp |
+| MACD | 1.08 | 0.50 | 8.9× | 35 bp |
+
+- **Paper preset** means the paper's assumptions: no costs and fractional contracts. **smn preset** means real trading: whole contracts, open fills and smn's fees.
+- **The only clear difference** is TSMOM over long-only in the paper preset. After smn's fees, the three can't be told apart.
+- **Fees cause almost all of the gap** between the two presets. Whole contracts, the 10% bracket and open fills move Sharpe ratios by at most ±0.04.
+- Details are under `run.R` below.
+
+![Growth of 1, raw returns](output/data_2/charts/01_growth.png)
+
+![From the paper's assumptions to smn's trading](output/data_2/charts/09_ladder.png)
+
+---
+
 ## Status
 
 | Piece | File | Status |
 |---|---|---|
-| Development period 2013–2022 | Taken from `data_2.csv`; the separate cut file is no longer needed | Done |
+| Development period 2013–2022 | The 2013–2022 rows of `data_2.csv` | Done |
 | Load and reshape the data | `R/data.R` | Done, tested |
 | Shared calculations (volatility, returns, MACD) | `R/indicators.R` | Done, checked against Python |
 | Benchmark strategies as signal files | `R/benchmarks.R` | Done, tested |
@@ -36,7 +60,7 @@ Then, from the project folder: `Rscript run.R`, and open `output/data_2/report.h
 | Performance metrics | `R/metrics.R` | Done, tested (39 checks) |
 | Script that runs everything and compares strategies | `run.R` + `R/report.R` | Done, tested (27 checks) |
 | Folder for our models' signal files | `signals/` | Ready (format in `signals/README.md`); empty until the models exist |
-| Results: report page, charts, tables | `output/` | Written by `run.R` |
+| Results: report page, charts, tables | `output/data_2/` | Written by `run.R`; in the repository |
 | Automated checks | `tests/` | Engine, metrics and `run.R` checks done; indicators check planned |
 
 ---
@@ -46,10 +70,9 @@ Then, from the project folder: `Rscript run.R`, and open `output/data_2/report.h
 ```
 iLab/
 ├── README.md                      this file
-├── .gitignore                     keeps smn's data, output/ and the project documents out of git
+├── .gitignore                     keeps smn's data and the project documents out of git
 ├── data_1.csv                     contract specs, 56 instruments (from smn; not in the repository)
 ├── data_2.csv                     daily prices 1995-01-02 .. 2024-10-23 (from smn; not in the repository)
-├── data_2_2013_2022.csv           optional: the old development cut (see "Development data set")
 ├── run.R                          runs everything and writes output/: Rscript run.R
 ├── R/
 │   ├── data.R                     load_market(): the data object `mkt`
@@ -59,7 +82,7 @@ iLab/
 │   ├── metrics.R                  performance(): the paper's metrics, costs, breakdowns, uncertainty
 │   └── report.R                   what run.R uses: comparison tables, charts, the report page
 ├── signals/                       our models' signal files (one CSV per strategy); see signals/README.md
-├── output/                        written by run.R: one folder per data file, open report.html (not in the repository)
+├── output/data_2/                 the results, written by run.R: open report.html
 ├── tests/
 │   ├── test_engine.R              39 checks of the engine: Rscript tests/test_engine.R
 │   ├── test_metrics.R             39 checks of the metrics: Rscript tests/test_metrics.R
@@ -154,15 +177,11 @@ These were checked against the data, not assumed.
   - The Australian 10Y bond (YTC) has annualised volatility below 2% on every day, with a low of 0.42%. Its price is quoted as 100 minus the yield, so % moves are tiny.
   - The JGB is below 2% on 67% of days, with a low of 0.62% in 2018, when the Bank of Japan held yields in place.
 
-### Development data set: `data_2_2013_2022.csv`
+### Development period: 2013–2022 ("the cut")
 
-**Now optional (since 2026-12-04).** Everything runs on `data_2.csv`. The tests take the 2013–2022 window from it with `load_market("data_2.csv", "data_1.csv", start = "2013-01-01", end = "2022-12-31")`, which gives exactly the same data as this file (checked). `run.R` runs on the full history by default. The numbers below that say "on the cut" are still valid: they come from this window. Keep the file only to repeat a result computed on it.
-
-**What it is:** every row of `data_2.csv` dated 2013-01-01 to 2022-12-31, unchanged. It has the same columns, quoting and row numbers, so code written on it runs on the full file. It has 141,414 rows, 2,604 days and all 56 instruments for the whole period, and takes 19 MB instead of 52 MB.
-
-```sh
-awk -F, 'NR==1 || ($2>="2013-01-01" && $2<="2022-12-31")' data_2.csv > data_2_2013_2022.csv
-```
+**What it is:** the rows of `data_2.csv` dated 2013-01-01 to 2022-12-31: 141,414 rows, 2,604 days and all 56 instruments for the whole period. In this README, "the cut" means this period.
+- The tests load it with `load_market("data_2.csv", "data_1.csv", start = "2013-01-01", end = "2022-12-31")`. The indicators then start in 2013, as they did when the numbers "on the cut" below were measured.
+- `run.R` runs on the full history. `Rscript run.R from=2014-04-15` scores the same days as the cut, with indicators that have the whole history behind them.
 
 **Why this period** (`validation/select_window.py`):
 - **The test.** The paper's three benchmark strategies (long-only, TSMOM and MACD, with 15% volatility scaling) were run from scratch on every 5-, 6-, 8-, 10- and 12-year window. Each window's results were then compared with the full sample.
@@ -197,9 +216,9 @@ Check any surprising per-asset-class result against the full file. 2023–2024 i
 mkt <- load_market(prices_file, specs_file, start = NULL, end = NULL)
 ```
 
-- `prices_file`: `data_2.csv` or the cut.
+- `prices_file`: `data_2.csv`.
 - `specs_file`: `data_1.csv`.
-- `start` / `end`: optional date range.
+- `start` / `end`: optional date range, e.g. the cut's 2013-01-01 to 2022-12-31.
 
 **Output:** `mkt`, one list.
 
@@ -223,7 +242,7 @@ Every column of both files is in `mkt`. Only two duplicates are left out: data_2
 **Features:**
 - Stops with a clear message if the data can't be right: duplicate rows, an instrument missing from `data_1`, a real price ≤ 0, or High < Low.
 - Reports known quirks without stopping: days without a return, and instruments with frequent no-movement days.
-- The same code works for the cut, the full file and any date range.
+- The same code works for the full file and any date range.
 
 **Design decisions and why:**
 - **Tables of dates × instruments (matrices), all the same shape.**
@@ -237,7 +256,7 @@ Every column of both files is in `mkt`. Only two duplicates are left out: data_2
 
 **Performance:**
 
-| | 2013–2022 file | Full file |
+| | 2013–2022 | Full file |
 |---|---|---|
 | Loading | 0.2 s | 0.6 s |
 | Memory | 18 MB | 53 MB |
@@ -759,14 +778,13 @@ Real-life view, smn preset:
 
 **Purpose:** one command goes from smn's CSV files to every table and chart we report. Every strategy is compared on the same days. `run.R` is the recipe: settings at the top, then the steps. The functions it uses for tables, charts and the report page are in `R/report.R`.
 
-**Status:** built and tested. 27 checks pass (`tests/test_run.R`). A run takes about 30 s on the full history (about 12 s on the old cut).
+**Status:** built and tested. 27 checks pass (`tests/test_run.R`). A run takes about 30 s on the full history.
 
 ```
 Rscript run.R                            # full history (data_2.csv), scored 1996-2022
 Rscript run.R from=2014-04-15            # scored on the same days as the old 2013-2022 cut
 Rscript run.R from=2005-01-01 to=2015-12-31 ladder=false
 Rscript run.R final=true                 # the final evaluation only: 2023-2024 included
-Rscript run.R data_2_2013_2022.csv       # another price file, e.g. the old cut
 ```
 
 In RStudio: change the settings at the top of `run.R` and source it. Then open `output/<data name>/report.html`.
@@ -798,9 +816,8 @@ output/
 │   ├── charts/              9 PNG charts, for slides
 │   ├── tables/              11 CSV tables with full precision (open in Excel)
 │   ├── run_info.txt         what was run: data, period, settings, software, run time
-│   └── performance.rds      every metric, for further work in R: readRDS()
-├── data_2_final/            only after the final evaluation
-└── data_2_2013_2022/        only if run on the old cut
+│   └── performance.rds      every metric, for further work in R: readRDS() (not uploaded: 6 MB)
+└── data_2_final/            only after the final evaluation
 ```
 
 The report page has five parts:
@@ -913,17 +930,15 @@ The test runs `run.R` with its defaults (all of `data_2.csv`) into a temporary f
 | Long only | 0.62 | 0.64 | 0.61 | 0.26 | 2.7× | 108 bp |
 | TSMOM | 1.22 | 1.47 | 1.19 | 0.41 | 18.8× | 26 bp |
 | MACD | 1.08 | 1.31 | 1.10 | 0.50 | 8.9× | 35 bp |
-| **Cut, 2014–2022** (2,271 days) | | | | | | |
-| Long only | 0.36 | 0.37 | 0.37 | 0.11 | 3.2× | 53 bp |
-| TSMOM | 1.09 | 1.20 | 1.05 | 0.42 | 24.1× | 17.5 bp |
-| MACD | 1.06 | 1.19 | 1.08 | 0.60 | 10.1× | 28.6 bp |
-
-The cut rows come from `Rscript run.R data_2_2013_2022.csv`, which starts the indicators in 2013. `Rscript run.R from=2014-04-15` scores the same days on `data_2.csv`, with indicators that have the whole history behind them, so its numbers differ a little.
+| **2014–2022, the cut's days** (2,271 days; `from=2014-04-15`) | | | | | | |
+| Long only | 0.36 | 0.37 | 0.37 | 0.12 | 3.2× | 53 bp |
+| TSMOM | 1.09 | 1.25 | 1.05 | 0.42 | 24.1× | 17.4 bp |
+| MACD | 1.06 | 1.22 | 1.08 | 0.61 | 10.1× | 28.8 bp |
 
 What the comparison shows:
 - **Only one difference is clear,** on the full history: TSMOM beats long-only in the paper preset, by +0.60 (95% range 0.08 to 1.12).
   - After smn's fees, the three benchmarks can't be told apart even over 27 years.
-  - On the cut (8.7 years) no difference is clear.
+  - On 2014–2022 (8.7 years) no difference is clear.
   - TSMOM and MACD move together (correlation 0.73–0.77), which makes their comparison sharper (standard error 0.14 on the full history, against about 0.27 for the pairs with long-only) but still not clear.
 - **Fees cause almost all of the gap between the paper's numbers and smn's** (the ladder, full history):
   - whole contracts, the 10% bracket and open fills change Sharpe ratios by at most ±0.04;
@@ -1033,7 +1048,7 @@ The paper itself (88 contracts, 1995–2015, raw signals) reports 0.738 / 1.192 
 **2026-12-04**
 - Reviewed all project documents: the paper, the explainer, the engine outline, the backtesting hints, the presentation and the supervisor's notes.
 - Profiled `data_2.csv`: 56 instruments, 1995–2024, `RoRLog` definition, additive back-adjustment, negative `Close` values.
-- Chose the development period. First proposed 2005–2014; the team preferred a recent period, so 2013–2022 was chosen. Created `data_2_2013_2022.csv`.
+- Chose the development period. First proposed 2005–2014; the team preferred a recent period, so 2013–2022 was chosen, at first as a separate file (since replaced by the 2013–2022 rows of `data_2.csv`).
 - Agreed on the engine design:
   - signal files as the interface,
   - the engine does all sizing,
@@ -1109,7 +1124,8 @@ The paper itself (88 contracts, 1995–2015, raw signals) reports 0.738 / 1.192 
   - `tests/test_run.R` now has 27 checks (two for the new refusals); all 39 + 39 + 27 pass. Both output folders were rerun.
 - Made `data_2.csv` the only price file needed:
   - `run.R` runs on it by default (scored 1996–2022, 2023–2024 held out).
-  - The tests take the 2013–2022 window from it with `load_market(..., start = "2013-01-01", end = "2022-12-31")`. This is exactly the data of `data_2_2013_2022.csv` (checked), so every reference number stays the same. `tests/test_run.R` now runs `run.R` on the full history, which also checks end to end that scoring stops in 2022.
-  - The cut file is optional; the README now opens with which data files are needed.
+  - The tests take the 2013–2022 window from it with `load_market(..., start = "2013-01-01", end = "2022-12-31")`. This is exactly the data of the separate development file (checked), so every reference number stays the same. `tests/test_run.R` now runs `run.R` on the full history, which also checks end to end that scoring stops in 2022.
+  - The separate development file is no longer used; the README now opens with which data files are needed.
   - All 39 + 39 + 27 checks pass.
-- Put the code on GitHub: the code folders, `run.R` and this README. A `.gitignore` keeps smn's data, `output/` and the project documents out.
+- Put the code on GitHub: the code folders, `run.R` and this README. A `.gitignore` keeps smn's data and the project documents out.
+- Added the results to the repository (`output/data_2/`, without the 6 MB `performance.rds`) and a "Results" section at the top of this README. The `run.R` results for 2014–2022 now come from `data_2.csv` (`from=2014-04-15`); the numbers barely change (e.g. smn preset 0.12 / 0.42 / 0.61) and the conclusions don't.

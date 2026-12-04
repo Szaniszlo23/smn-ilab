@@ -1,5 +1,5 @@
-# Only the code and the README go into git. smn's data, the outputs and the
-# project documents stay on each computer.
+# Only the code, the README and the main results go into git. smn's data and
+# the project documents stay on each computer.
 /*
 !/.gitignore
 !/README.md
@@ -8,6 +8,13 @@
 !/tests/
 !/signals/
 !/validation/
+
+# results: the main run only (output/data_2); performance.rds is 6 MB and
+# run.R rebuilds it
+!/output/
+/output/*
+!/output/data_2/
+*.rds
 
 # made from smn's data: model signal files, the pandas reference output
 signals/*.csv

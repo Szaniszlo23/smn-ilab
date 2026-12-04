@@ -7,7 +7,6 @@
 #   Rscript run.R from=2014-04-15          scored on the same days as the old 2013-2022 cut
 #   Rscript run.R from=2005-01-01 to=2015-12-31 ladder=false
 #   Rscript run.R final=true               the final evaluation, 2023-2024 included
-#   Rscript run.R data_2_2013_2022.csv     another price file (here: the old 2013-2022 cut)
 #
 # 2023-2024 is the untouched final test (methodology rule 2 in the README):
 # unless FINAL is TRUE, scoring stops on 31 Dec 2022.
