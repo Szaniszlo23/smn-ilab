@@ -27,7 +27,7 @@ Then, from the project folder: `Rscript run.R`, and open `output/data_2/report.h
 
 The latest results are in [`output/data_2/`](output/data_2/). They cover the paper's three benchmarks on the full history, scored from 12 Apr 1996 to 30 Dec 2022 (2023–2024 is held out as the final test). Our models will join them once their signal files exist.
 
-- **[`report.html`](output/data_2/report.html)** has everything on one page. GitHub shows HTML files as code, so download it and open it in a browser.
+- **[The report page](https://szaniszlo23.github.io/smn-ilab/output/data_2/report.html)** has everything on one page: summary, charts and tables. (The file is [`output/data_2/report.html`](output/data_2/report.html). On GitHub itself it shows as code; the link above opens it as a page through GitHub Pages.)
 - **[`charts/`](output/data_2/charts/)** and **[`tables/`](output/data_2/tables/)**: GitHub shows these directly.
 - `performance.rds` (every metric, for R) isn't uploaded because it's 6 MB; `Rscript run.R` makes it.
 
@@ -1129,3 +1129,4 @@ The paper itself (88 contracts, 1995–2015, raw signals) reports 0.738 / 1.192 
   - All 39 + 39 + 27 checks pass.
 - Put the code on GitHub: the code folders, `run.R` and this README. A `.gitignore` keeps smn's data and the project documents out.
 - Added the results to the repository (`output/data_2/`, without the 6 MB `performance.rds`) and a "Results" section at the top of this README. The `run.R` results for 2014–2022 now come from `data_2.csv` (`from=2014-04-15`); the numbers barely change (e.g. smn preset 0.12 / 0.42 / 0.61) and the conclusions don't.
+- Switched on GitHub Pages, so the report opens from a link: https://szaniszlo23.github.io/smn-ilab/output/data_2/report.html. It updates by itself whenever new results are pushed.
